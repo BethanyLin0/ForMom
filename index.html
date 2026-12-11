@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>媽媽，生日快樂 👸</title>
+<meta name="claude:search" content="A cute pink Disney-princess style birthday website for a mother’s 50th birthday. Visitors drag and drop jigsaw pieces to reveal family photos one by one, then explore an interactive photo collage with Christmas music, then read messages from family. Made for iPhone screens.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffe3f1;--bg2:#ffb9dc;--bg3:#e6ccff;--ink:#a0215f;--soft:#d6458f;--card:rgba(255,255,255,.85);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#4a1d3f;--bg2:#6b2a5e;--bg3:#3b2466;--ink:#ffd6ec;--soft:#ff9fd0;--card:rgba(60,20,55,.82)}}
+:root[data-theme="dark"]{--bg1:#4a1d3f;--bg2:#6b2a5e;--bg3:#3b2466;--ink:#ffd6ec;--soft:#ff9fd0;--card:rgba(60,20,55,.82)}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));color:var(--ink);font-family:'Huninn','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:absolute;inset:0;overflow:hidden;z-index:1}
+#bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fall{position:absolute;top:-30px;opacity:.75;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;transform:translateY(100%);opacity:0;pointer-events:none;visibility:hidden;transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .7s,visibility 0s .7s}
+.page.on{transform:none;opacity:1;pointer-events:auto;visibility:visible;transition-delay:0s}
+.page.past{transform:translateY(-100%)}
+.btn{font:inherit;font-size:20px;border:0;border-radius:999px;padding:12px 30px;color:#fff;background:linear-gradient(135deg,#ff86c0,#ff4f9a);box-shadow:0 6px 18px rgba(255,79,154,.45);cursor:pointer}
+.btn.alt{background:var(--card);color:var(--soft);box-shadow:0 4px 12px rgba(214,69,143,.25)}
+.btn:active{transform:scale(.95)}
+.btn[hidden]{display:none}
+.pop{animation:pop2 .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop2{from{transform:scale(.3);opacity:0}}
+.crown{font-size:64px;animation:bob2 2.4s ease-in-out infinite}
+@keyframes bob2{50%{transform:translateY(-8px) rotate(-6deg)}}
+h1{margin:0;font-size:40px;font-weight:400;text-shadow:0 2px 0 #fff6}
+.en{font-family:'Dancing Script','Snell Roundhand',cursive;font-size:32px;color:var(--soft)}
+.card{background:var(--card);border-radius:22px;padding:16px 20px;box-shadow:0 8px 24px rgba(214,69,143,.25);font-size:18px;line-height:1.8;max-width:340px}
+.hd{font-size:22px}.tip{font-size:16px;color:var(--soft);min-height:22px}
+.stage{position:relative}
+.board{position:absolute;top:0;border-radius:12px;outline:3px dashed var(--soft);outline-offset:3px;background:var(--card);overflow:hidden;transition:box-shadow .5s,outline-color .5s}
+.board i{position:absolute;inset:0;background-size:100% 100%;background-image:var(--im);opacity:.05}
+.board.ok{outline:3px solid #f6c453;box-shadow:0 0 30px #f6c453}
+.pc{position:absolute;box-sizing:border-box;border:2px solid #fff;border-radius:10px;box-shadow:0 4px 10px rgba(160,33,95,.35);touch-action:none;cursor:grab;transition:border-radius .3s,box-shadow .3s,border-color .3s}
+.pc.drag{transform:scale(1.07);box-shadow:0 10px 20px rgba(160,33,95,.45)}
+.pc.snap{transition:left .3s,top .3s,border-radius .3s,box-shadow .3s,border-color .3s}
+.pc.lk{border-color:transparent;border-radius:0;box-shadow:none;cursor:default;z-index:1!important}
+.foot{margin-top:6px;min-height:54px}
+.fx{position:fixed;pointer-events:none;z-index:99;font-size:20px;animation:fxp 1s ease-out forwards}
+@keyframes fxp{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(120deg);opacity:0}}
+#col{padding:0}
+#cv{position:absolute;inset:0;touch-action:none}
+.ctitle{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:0;right:0;pointer-events:none;z-index:5;line-height:1.5}
+.ctitle small{display:block;font-size:14px;color:var(--soft)}
+#col .btn{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6}
+.mu[hidden]{display:none}
+.mu{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));right:14px;font-size:22px;border:0;border-radius:50%;width:44px;height:44px;background:var(--card);box-shadow:0 3px 10px rgba(214,69,143,.3);cursor:pointer}
+.pl{position:absolute;touch-action:none;cursor:grab;animation:dropin 1s cubic-bezier(.3,1.4,.5,1) both}
+.pl.fly{transition:left .5s,top .5s}
+.in{position:relative;background:#fff;padding:5px 5px 16px;border-radius:6px;box-shadow:0 6px 16px rgba(160,33,95,.35);transform:rotate(var(--r));transition:transform .5s}
+.pl:nth-child(3n+1) .in{animation:bob 3s ease-in-out infinite;animation-delay:var(--d)}
+.in::after{content:'🎀';position:absolute;top:-8px;left:-6px;font-size:14px}
+.in img{display:block;width:100%;aspect-ratio:1/1.05;object-fit:cover;object-position:50% 30%;border-radius:3px;pointer-events:none}
+.pl.big .in{animation:none;transform:scale(var(--s,2.7)) rotate(0deg)}
+.pl.big .in img{aspect-ratio:var(--ar)}
+@keyframes bob{50%{transform:translateY(-6px) rotate(calc(var(--r) + 3deg))}}
+@keyframes dropin{from{transform:translateY(-110vh) rotate(200deg)}}
+.cards{display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:68%}
+.cards .card{font-size:15px;line-height:1.6;padding:12px 16px;text-align:left}
+.sig{text-align:right;color:var(--soft);margin-top:4px;font-size:15px}
+.fw{position:fixed;width:5px;height:5px;border-radius:50%;pointer-events:none;z-index:98;animation:fw 1s ease-out forwards}
+@keyframes fw{80%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 22px)) scale(.3);opacity:0}}
+.rk{position:fixed;width:3px;height:16px;border-radius:2px;background:linear-gradient(#fff,#f6c453);pointer-events:none;z-index:98;transition:top .45s cubic-bezier(.2,.7,.4,1)}
+.cards b{font-weight:400;font-size:20px;color:var(--soft);display:block}
+@media (prefers-reduced-motion:reduce){.crown,.in{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<audio id="bgm" loop preload="auto" src="music.mp3"></audio>
+<button class="mu" id="mu">🔔</button>
+<div id="app">
+<section class="page on" id="intro">
+<div class="crown">👑</div>
+<h1>親愛的媽媽</h1>
+<h1>生日快樂！</h1>
+<div class="en">Happy 50th Birthday</div>
+<div class="card">今天，你是最閃耀的公主 ✨<br>五十歲，是更美好的新篇章。<br>願你每天都笑得燦爛，<br>願所有的童話都為你成真 💖</div>
+<button class="btn" id="start" style="margin-top:8px">開始 🎀</button>
+<button class="btn alt" id="skip" style="font-size:15px;padding:8px 18px">跳過拼圖，直接看照片牆 ⏭</button>
+</section>
+<section class="page" id="col">
+<div class="ctitle"><div class="en">Happy Birthday Mom</div><div>50歲生日快樂 🎂</div><small>點一點、拖一拖照片吧 ✨</small></div>
+<div id="cv"></div>
+<button class="btn" id="fin">最後一頁 💌</button>
+</section>
+<section class="page" id="end">
+<div class="crown">💌</div>
+<h1 style="font-size:32px">給媽媽的話</h1>
+<div class="cards">
+<div class="card">親愛的媽媽，我好愛你。生日快樂！！！<div class="sig">來自Booboo</div></div>
+<div class="card">祝她福比南山，壽如東海…壽比南山，福如東海。祝她年過半百，半百…半百過年！<div class="sig">來自Fifi</div></div>
+<div class="card">祝福呱呱媽咪👩 生日快樂🎈<div class="sig">來自盈錫</div></div>
+</div>
+<div class="en">With all our love 💖</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" onclick="go(COL)">回到照片牆 📸</button><button class="btn alt" onclick="location.reload()">從頭再看 🔄</button></div>
+</section>
+</div>
+<script>
+const IMGS=[{"s": "p01.jpg", "w": 604, "h": 402}, {"s": "p02.jpg", "w": 720, "h": 480}, {"s": "p03.jpg", "w": 720, "h": 404}, {"s": "p04.jpg", "w": 604, "h": 402}, {"s": "p05.jpg", "w": 720, "h": 480}, {"s": "p06.jpg", "w": 540, "h": 720}, {"s": "p07.jpg", "w": 720, "h": 540}, {"s": "p08.jpg", "w": 720, "h": 540}, {"s": "p09.jpg", "w": 720, "h": 540}, {"s": "p10.jpg", "w": 720, "h": 540}, {"s": "p11.jpg", "w": 720, "h": 540}, {"s": "p12.jpg", "w": 540, "h": 720}];
+const MORE=[{"s": "c01.jpg", "w": 360, "h": 480}, {"s": "c02.jpg", "w": 360, "h": 480}, {"s": "c03.jpg", "w": 480, "h": 320}, {"s": "c04.jpg", "w": 480, "h": 320}, {"s": "c05.jpg", "w": 480, "h": 320}, {"s": "c06.jpg", "w": 480, "h": 360}, {"s": "c07.jpg", "w": 480, "h": 320}, {"s": "c08.jpg", "w": 480, "h": 360}, {"s": "c09.jpg", "w": 351, "h": 480}, {"s": "c10.jpg", "w": 480, "h": 360}, {"s": "c11.jpg", "w": 360, "h": 480}, {"s": "c12.jpg", "w": 480, "h": 360}, {"s": "c13.jpg", "w": 480, "h": 360}, {"s": "c14.jpg", "w": 351, "h": 480}, {"s": "c15.jpg", "w": 360, "h": 480}, {"s": "c16.jpg", "w": 480, "h": 319}, {"s": "c17.jpg", "w": 480, "h": 360}, {"s": "c18.jpg", "w": 480, "h": 359}, {"s": "c19.jpg", "w": 480, "h": 360}];
+const $=(s,r=document)=>r.querySelector(s),R=Math.random;
+// [照片編號, 橫向塊數, 縱向塊數]
+const PUZ=[[0,2,1],[1,2,1],[2,2,1],[3,2,2],[4,2,2],[5,2,2],[6,2,2],[7,2,2],[8,2,1],[9,2,2],[10,2,2],[11,2,2]];
+const NP=PUZ.length,COL=NP+1,END=NP+2,app=$('#app');
+PUZ.forEach((_,i)=>{const s=document.createElement('section');s.className='page';app.insertBefore(s,$('#col'))});
+const pages=[...document.querySelectorAll('.page')];let cur=0;
+function go(n){pages[cur].classList.remove('on');if(n>cur)pages[cur].classList.add('past');pages[n].classList.remove('past');pages[n].classList.add('on');cur=n;
+ if(n>=1&&n<=NP)buildPuzzle(pages[n],PUZ[n-1],n);
+ if(n==COL)initCollage();
+ if(n==END)for(let k=0;k<5;k++)setTimeout(()=>burst(innerWidth*R(),innerHeight*.5*R()+80,14),k*350)}
+$('#start').onclick=()=>{getAC();go(1)};$('#skip').onclick=()=>{getAC();go(COL)};$('#fin').onclick=()=>go(END);
+function burst(x,y,n=10,em=['✨','💖','🌸','⭐','🎀','👑']){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[Math.floor(R()*em.length)];s.style.left=x+'px';s.style.top=y+'px';const a=R()*6.28,d=40+R()*80;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d-30+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+setInterval(()=>{if(document.hidden)return;const s=document.createElement('span');s.className='fall';s.textContent=['❄️','✨','💗','🌸'][Math.floor(R()*4)];s.style.left=R()*100+'%';s.style.fontSize=12+R()*14+'px';s.style.animationDuration=7+R()*6+'s';$('#bg').appendChild(s);setTimeout(()=>s.remove(),13000)},900);
+
+function buildPuzzle(pg,[ix,c,r],n){
+ if(pg.dataset.b)return;pg.dataset.b=1;
+ const im=IMGS[ix],W=Math.min(innerWidth-32,400),mh=Math.max(170,innerHeight*.34);
+ let bw=W,bh=W*im.h/im.w;if(bh>mh){bh=mh;bw=mh*im.w/im.h}
+ bw=Math.round(bw/c)*c;bh=Math.round(bh/r)*r;
+ const pw=bw/c,ph=bh/r,cn=c*r,cols=Math.min(cn,Math.max(1,Math.floor(W/pw))),rows=Math.ceil(cn/cols),T=rows*(ph+8)+8,H=bh+16+T,bx=(W-bw)/2;
+ pg.innerHTML=`<div class="hd">💗 ${n} / ${NP}</div><div class="tip">把碎片拖到圖上正確的位置 ✨</div><div class="stage" style="width:${W}px;height:${H}px"><div class="board" style="left:${bx}px;width:${bw}px;height:${bh}px"><i></i></div></div><div class="foot"><button class="btn alt rv">顯示圖片 🪄</button><button class="btn nx" hidden>${n==NP?'進入派對 🎉':'下一頁 ↓'}</button></div>`;
+ const st=$('.stage',pg),board=$('.board',pg),rv=$('.rv',pg),nx=$('.nx',pg),tip=$('.tip',pg);st.style.setProperty('--im',`url("${im.s}")`);
+ const cells=cn==2?[1,0]:[...Array(cn).keys()].sort(()=>R()-.5),ox=(W-cols*pw)/2,ps=[];let done=0,fin=0,z=10;
+ function finish(){if(fin)return;fin=1;sfx();fireworks();board.classList.add('ok');rv.hidden=true;nx.hidden=false;nx.classList.add('pop');tip.textContent='太棒了！媽媽真美 💖';const b=st.getBoundingClientRect();burst(b.left+W/2,b.top+bh/2,22)}
+ function snap(e){if(e.dataset.l)return;e.dataset.l=1;e.classList.add('snap','lk');e.style.left=e._x+'px';e.style.top=e._y+'px';const b=st.getBoundingClientRect();setTimeout(()=>burst(b.left+e._x+pw/2,b.top+e._y+ph/2,5),250);if(++done==cn)setTimeout(finish,350)}
+ for(let k=0;k<cn;k++){
+  const e=document.createElement('div'),kc=k%c,kr=Math.floor(k/c),j=cells[k];e.className='pc';e._x=bx+kc*pw;e._y=kr*ph;
+  e.style.cssText=`width:${pw}px;height:${ph}px;left:${ox+(j%cols)*pw+R()*8-4}px;top:${bh+24+Math.floor(j/cols)*(ph+8)}px;background:var(--im) ${-kc*pw}px ${-kr*ph}px/${bw}px ${bh}px;background-origin:border-box`;
+  e.onpointerdown=ev=>{if(e.dataset.l)return;e.setPointerCapture(ev.pointerId);const dx=ev.clientX-e.offsetLeft,dy=ev.clientY-e.offsetTop;e.classList.remove('snap');e.classList.add('drag');e.style.zIndex=++z;
+   e.onpointermove=m=>{e.style.left=Math.max(0,Math.min(W-pw,m.clientX-dx))+'px';e.style.top=Math.max(0,Math.min(H-ph,m.clientY-dy))+'px'};
+   e.onpointerup=()=>{e.onpointermove=e.onpointerup=null;e.classList.remove('drag');if(Math.hypot(e.offsetLeft-e._x,e.offsetTop-e._y)<Math.max(pw,ph)*.5)snap(e)}};
+  st.appendChild(e);ps.push(e)}
+ rv.onclick=()=>{getAC();rv.hidden=true;ps.filter(p=>!p.dataset.l).forEach((p,k)=>setTimeout(()=>snap(p),k*180))};
+ nx.onclick=()=>go(n+1)}
+
+function initCollage(){
+ const cv=$('#cv');if(cv.dataset.i)return;cv.dataset.i=1;
+ const W=innerWidth,H=innerHeight,ALL=[...IMGS,...MORE].sort(()=>R()-.5),n=ALL.length,cols=5,rows=Math.ceil(n/cols),sz=Math.min(W*.215,100),ph=sz*1.05+21,top=H*.19,cw=(W-sz-8)/(cols-1),chh=(H*.88-top-ph)/(rows-1);let z=40,big=null;
+ cv.style.setProperty('--s',(W*.84/sz).toFixed(2));
+ const slots=[...Array(cols*rows).keys()].sort(()=>R()-.5).slice(0,n);
+ ALL.forEach((im,k)=>{const s=slots[k],p=document.createElement('div');p.className='pl';
+  p.style.cssText=`width:${sz}px;left:${Math.max(0,4+(s%cols)*cw+R()*12-6)}px;top:${top+Math.floor(s/cols)*chh+R()*12-6}px;z-index:${Math.floor(R()*30)};animation-delay:${k*.07}s`;
+  p.innerHTML=`<div class="in" style="--r:${(R()*24-12).toFixed(1)}deg;--d:${(R()*2).toFixed(1)}s"><img src="${im.s}" style="--ar:${(im.w/im.h).toFixed(3)}" alt=""></div>`;cv.appendChild(p)});
+ function close(){if(!big)return;const p=big;big=null;p.classList.remove('big');p.style.left=p._l;p.style.top=p._t;setTimeout(()=>p.classList.remove('fly'),500)}
+ cv.onpointerdown=e=>{const p=e.target.closest('.pl');
+  if(!p){close();burst(e.clientX,e.clientY,9);return}
+  if(p==big){close();return}close();
+  p.setPointerCapture(e.pointerId);const ox=e.clientX-p.offsetLeft,oy=e.clientY-p.offsetTop,sx=e.clientX,sy=e.clientY;let mv=0;p.style.zIndex=++z;
+  p.onpointermove=m=>{if(Math.hypot(m.clientX-sx,m.clientY-sy)>6)mv=1;if(mv){p.style.left=m.clientX-ox+'px';p.style.top=m.clientY-oy+'px';if(R()<.3)burst(m.clientX,m.clientY,1,['✨','💖'])}};
+  p.onpointerup=m=>{p.onpointermove=p.onpointerup=null;if(!mv){big=p;p._l=p.style.left;p._t=p.style.top;p.classList.add('fly','big');p.style.zIndex=++z;p.style.left=(W-p.offsetWidth)/2+'px';p.style.top=(H-p.offsetHeight)/2-10+'px';burst(W/2,H/2,16)}}}}
+
+const bgm=$('#bgm');let mut=0;bgm.volume=.6;
+const EV=['pointerup','touchend','click','keydown'];
+function kick(){if(mut||!bgm.paused)return;bgm.play().then(()=>EV.forEach(e=>removeEventListener(e,kick))).catch(()=>{})}
+EV.forEach(e=>addEventListener(e,kick,{passive:true}));kick();
+let ac,mg;
+function getAC(){if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();mg=ac.createGain();mg.gain.value=mut?0:1;mg.connect(ac.destination)}ac.resume();return ac}
+function sfx(){if(!getAC())return;const t=ac.currentTime+.05;[523.25,659.25,783.99,1046.5,1318.5,1568].forEach((f,i)=>[[f,'triangle',.18],[f*2,'sine',.06]].forEach(([fr,ty,v])=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.09;o.type=ty;o.frequency.value=fr;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+1);o.connect(g);g.connect(mg);o.start(s);o.stop(s+1.1)}))}
+function firework(x,y,col){for(let i=0;i<24;i++){const s=document.createElement('i');s.className='fw';const a=i/24*6.283,d=40+R()*40;s.style.cssText=`left:${x}px;top:${y}px;background:${col};box-shadow:0 0 6px ${col};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
+function fireworks(){const C=['#ff4f9a','#f6c453','#c9a0ff','#7fd6ff','#ff9fd0','#ffffff'];for(let k=0;k<6;k++)setTimeout(()=>{const x=innerWidth*(.15+R()*.7),y=innerHeight*(.12+R()*.38),r=document.createElement('i');r.className='rk';r.style.left=x+'px';r.style.top=innerHeight+'px';document.body.appendChild(r);requestAnimationFrame(()=>requestAnimationFrame(()=>r.style.top=y+'px'));setTimeout(()=>{r.remove();firework(x,y,C[k%C.length])},450)},k*350)}
+$('#mu').onclick=e=>{mut=!mut;if(mut)bgm.pause();else bgm.play().catch(()=>{});if(mg)mg.gain.value=mut?0:1;e.target.textContent=mut?'🔕':'🔔'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause();ac&&ac.suspend()}else{if(!mut)bgm.play().catch(()=>{});ac&&ac.resume()}});
+</script>
+</body>
+</html>
